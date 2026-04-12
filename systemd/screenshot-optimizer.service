@@ -1,0 +1,24 @@
+[Unit]
+Description=Screenshot Optimizer Service
+Documentation=https://github.com/sanchez314c/ubuntu-ss-resize
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/screenshot-optimizer.sh
+Restart=always
+RestartSec=5
+
+# Environment configuration (customize as needed)
+Environment="SCREENSHOT_WATCH_DIR=%h/Pictures/Screenshots"
+Environment="PNG_QUALITY=65-80"
+Environment="SCREENSHOT_LOG=%h/.local/share/screenshot-optimizer.log"
+# Uncomment and set if auto-detection fails:
+# Environment="FS_DEVICE=/dev/nvme0n1p1"
+
+# Resource limits - run with low priority
+Nice=19
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=default.target
