@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.3] - 2026-05-03
+
+### Fixed
+- Fixed TOCTOU race condition in batch optimizer: stat calls now handle file deletion mid-loop gracefully instead of aborting the entire batch
+- Fixed silent failure when filesystem device detection fails: both scripts now log explicit warnings when birth time preservation is unavailable
+- Replaced fragile getfattr pipe+grep xattr check with direct exit code check in both scripts
+
+### Added
+- SYSTEM_DEPENDENCIES.md documenting all 9 runtime dependencies
+- 3 new tests for getfattr exit code validation and DEVICE empty warning (55 total)
+
+### Changed
+- Updated AUDIT_REPORT.md to reflect current codebase state across all 3 pipeline runs
+- Updated PRD version to 1.0.2, documentation dates
+
+### Removed
+- Orphan docs/.gitkeep (directory has 17 files)
+
 ## [1.0.2] - 2026-04-07
 
 ### Security

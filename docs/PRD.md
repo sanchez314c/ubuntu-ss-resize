@@ -1,9 +1,9 @@
 # Product Requirements Document
 
 **Project:** Ubuntu Screenshot Resize
-**Version:** 1.0.1
+**Version:** 1.0.2
 **Author:** [J. Michaels](https://github.com/sanchez314c)
-**Last Updated:** 2026-04-07
+**Last Updated:** 2026-05-03
 
 ## Problem Statement
 

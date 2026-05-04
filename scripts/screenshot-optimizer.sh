@@ -39,7 +39,12 @@ rotate_log() {
 detect_device() {
     if [[ -z "$DEVICE" ]]; then
         DEVICE=$(df "$WATCH_DIR" 2>/dev/null | tail -1 | awk '{print $1}')
-        log "Auto-detected filesystem device: $DEVICE"
+        if [[ -n "$DEVICE" ]]; then
+            log "Auto-detected filesystem device: $DEVICE"
+        else
+            log "WARNING: Could not detect filesystem device. Birth time preservation will be DISABLED."
+            log "         Set FS_DEVICE=/dev/sdXN in the service environment to enable it."
+        fi
     fi
 }
 
@@ -114,7 +119,7 @@ optimize_image() {
     original_size=$(stat -c%s "$file" 2>/dev/null)
 
     # Skip if already optimized (check for marker in extended attributes)
-    if getfattr -n user.optimized "$file" 2>/dev/null | grep -q "optimized"; then
+    if getfattr -n user.optimized "$file" &>/dev/null; then
         log "SKIPPED (already optimized): $file"
         return 0
     fi

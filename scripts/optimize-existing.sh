@@ -17,6 +17,10 @@ DEVICE="${FS_DEVICE:-}"
 # Auto-detect filesystem device if not specified
 if [[ -z "$DEVICE" ]]; then
     DEVICE=$(df "$WATCH_DIR" 2>/dev/null | tail -1 | awk '{print $1}')
+    if [[ -z "$DEVICE" ]]; then
+        echo "WARNING: Could not detect filesystem device. Birth time preservation will be DISABLED."
+        echo "         Set FS_DEVICE=/dev/sdXN to enable it."
+    fi
 fi
 
 # Execute sudo command (requires sudoers NOPASSWD, see docs/CONFIGURATION.md)
@@ -50,12 +54,12 @@ for file in *.png *.PNG *.jpg *.jpeg *.JPG *.JPEG; do
     [[ -f "$file" ]] || continue
 
     # Skip already optimized
-    if getfattr -n user.optimized "$file" 2>/dev/null | grep -q "optimized"; then
+    if getfattr -n user.optimized "$file" &>/dev/null; then
         echo "SKIP (already optimized): $(basename "$file")"
         continue
     fi
 
-    original_size=$(stat -c%s "$file")
+    original_size=$(stat -c%s "$file" 2>/dev/null) || { echo "SKIP (disappeared): $(basename "$file")"; continue; }
     total_original=$((total_original + original_size))
 
     # Extract timestamp from filename
@@ -83,16 +87,16 @@ for file in *.png *.PNG *.jpg *.jpeg *.JPG *.JPEG; do
     esac
 
     # Restore birth time
-    inode=$(stat -c %i "$file")
+    inode=$(stat -c %i "$file" 2>/dev/null) || { echo "SKIP (disappeared after optimize): $(basename "$file")"; continue; }
     run_sudo debugfs -w -R "set_inode_field <$inode> crtime @$epoch" "$DEVICE" || true
 
     # Restore modification time
-    touch -d "$timestamp" "$file"
+    touch -d "$timestamp" "$file" 2>/dev/null || true
 
     # Mark as optimized
     setfattr -n user.optimized -v "true" "$file" 2>/dev/null || true
 
-    new_size=$(stat -c%s "$file")
+    new_size=$(stat -c%s "$file" 2>/dev/null) || new_size=0
     total_new=$((total_new + new_size))
     saved=$((original_size - new_size))
 

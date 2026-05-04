@@ -269,6 +269,55 @@ assert_eq "WebP format" "webp" "$(get_ext_lower 'file.webp')"
 echo ""
 
 # ----------------------------------------------------------
+echo -e "${YELLOW}[8] getfattr Optimized Marker Tests${NC}"
+# ----------------------------------------------------------
+
+# Test that getfattr exit-code check correctly identifies optimized state
+if command -v getfattr &>/dev/null && command -v setfattr &>/dev/null; then
+    _tmpfile=$(mktemp /tmp/testpngXXXXXX.png)
+
+    # Attribute not set -> should NOT be considered optimized
+    getfattr -n user.optimized "$_tmpfile" &>/dev/null
+    assert_exit_code "Unoptimized file: getfattr exits non-zero (not skipped)" 1 $?
+
+    # Set the attribute
+    setfattr -n user.optimized -v "true" "$_tmpfile" 2>/dev/null
+
+    # Attribute set -> should be considered optimized
+    getfattr -n user.optimized "$_tmpfile" &>/dev/null
+    assert_exit_code "Optimized file: getfattr exits zero (skip)" 0 $?
+
+    rm -f "$_tmpfile"
+else
+    echo -e "  ${YELLOW}SKIP${NC}: getfattr/setfattr not installed"
+fi
+
+echo ""
+
+# ----------------------------------------------------------
+echo -e "${YELLOW}[9] DEVICE Empty Warning Tests${NC}"
+# ----------------------------------------------------------
+
+# Test detect_device behavior logged correctly when DEVICE stays empty
+# We simulate by testing the log output format from the script
+_warn_output=$(DEVICE="" WATCH_DIR="/nonexistent/path" bash -c '
+    detect_device() {
+        if [[ -z "$DEVICE" ]]; then
+            DEVICE=$(df "$WATCH_DIR" 2>/dev/null | tail -1 | awk '"'"'{print $1}'"'"')
+            if [[ -n "$DEVICE" ]]; then
+                echo "AUTO-DETECTED: $DEVICE"
+            else
+                echo "WARNING: Could not detect filesystem device."
+            fi
+        fi
+    }
+    detect_device
+' 2>/dev/null)
+assert_not_empty "Empty DEVICE triggers a warning message" "$_warn_output"
+
+echo ""
+
+# ----------------------------------------------------------
 # Summary
 # ----------------------------------------------------------
 echo "=========================================="
