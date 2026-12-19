@@ -41,3 +41,7 @@ out/
 
 # Coverage
 coverage/
+!.env.example
+node_modules/
+.venv/
+venv/
